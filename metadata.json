@@ -1,0 +1,6 @@
+{
+  "name": "KalamSoal — Generator Soal AI & Manajemen Akses",
+  "description": "Platform penyusunan soal ujian berbasis AI dengan ekspor Word (.docx), bank soal terstruktur, serta kontrol akses admin untuk aktivasi dan penangguhan pengguna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

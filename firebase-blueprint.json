@@ -1,0 +1,732 @@
+{
+  "entities": {
+    "Institution": {
+      "title": "Institution",
+      "description": "Workspace or educational institution profile for the AI Question Generator.",
+      "type": "object",
+      "properties": {
+        "institution_id": {
+          "type": "string",
+          "description": "Unique identifier and slug of the institution.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "institution_name": {
+          "type": "string",
+          "description": "Display name of the institution or school.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "logo_initials": {
+          "type": "string",
+          "description": "Short 1-4 character initials for branding.",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "accent_color": {
+          "type": "string",
+          "description": "Hex accent color code.",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Operational status of the institution.",
+          "enum": ["active", "suspended"]
+        },
+        "owner_uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the primary admin owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "institution_id",
+        "institution_name",
+        "logo_initials",
+        "accent_color",
+        "status",
+        "owner_uid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Verified administrator UID record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "user_doc_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "user_doc_id", "email", "role", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "User account managed by Admin with activation and suspension state.",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "phone": {
+          "type": "string",
+          "description": "WhatsApp / mobile phone number.",
+          "maxLength": 30
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "teacher"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending", "suspended"]
+        },
+        "claimed_uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "owner_email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "user_id",
+        "institution_id",
+        "name",
+        "email",
+        "role",
+        "status",
+        "claimed_uid",
+        "owner_email",
+        "created_by",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberSession": {
+      "title": "MemberSession",
+      "description": "Verified session claim binding a Firebase Auth UID to an active UserAccount.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "user_doc_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "teacher"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "user_doc_id", "email", "role", "status", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Subject category for organizing generated exams.",
+      "type": "object",
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "subject_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "level": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "subject_id",
+        "institution_id",
+        "subject_name",
+        "level",
+        "created_by",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionBank": {
+      "title": "QuestionBank",
+      "description": "Generated question set saved to the institution bank.",
+      "type": "object",
+      "properties": {
+        "bank_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "subject_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "level": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "stimulus": {
+          "type": "string",
+          "maxLength": 4500
+        },
+        "question_type": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Mudah", "Sedang", "Sulit", "HOTS", "Campuran"]
+        },
+        "question_count": {
+          "type": "integer"
+        },
+        "questions": {
+          "type": "array"
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "author_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bank_id",
+        "institution_id",
+        "subject_id",
+        "subject_name",
+        "level",
+        "topic",
+        "stimulus",
+        "question_type",
+        "difficulty",
+        "question_count",
+        "questions",
+        "created_by",
+        "author_name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiConfig": {
+      "title": "AiConfig",
+      "description": "Institution AI generator configuration managed by Admin.",
+      "type": "object",
+      "properties": {
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gemini-3.1-flash-lite", "gemini-4-hydrogen"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "system_instruction": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "updated_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "institution_id",
+        "model",
+        "enabled",
+        "system_instruction",
+        "updated_by",
+        "updatedAt"
+      ]
+    },
+    "AiUsageLog": {
+      "title": "AiUsageLog",
+      "description": "Audit log of AI question generation requests.",
+      "type": "object",
+      "properties": {
+        "usage_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "actor_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "request_type": {
+          "type": "string",
+          "enum": ["generate_questions", "image_to_question", "chatgpt_web_import"]
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["gemini", "openai"]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "usage_estimate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "usage_id",
+        "institution_id",
+        "actor_uid",
+        "actor_name",
+        "request_type",
+        "provider",
+        "model",
+        "usage_estimate",
+        "status",
+        "createdAt"
+      ]
+    },
+    "SchoolProfile": {
+      "title": "SchoolProfile",
+      "description": "Complete school identity owned by each user for Kop Naskah and profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "owner_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "school_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "npsn": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "school_level": {
+          "type": "string",
+          "enum": ["SD / MI", "SMP / MTs", "SMA / MA", "SMK", "Umum"]
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "principal_name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "principal_nip": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "teacher_name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "teacher_nip": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "academic_year": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "semester": {
+          "type": "string",
+          "enum": ["Ganjil", "Genap"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "owner_uid",
+        "school_name",
+        "npsn",
+        "school_level",
+        "address",
+        "phone",
+        "email",
+        "principal_name",
+        "principal_nip",
+        "teacher_name",
+        "teacher_nip",
+        "academic_year",
+        "semester",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DashboardResource": {
+      "title": "DashboardResource",
+      "description": "Admin-curated products, video tutorials, and freebies displayed on user dashboards.",
+      "type": "object",
+      "properties": {
+        "resource_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "institution_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["product", "video", "freebie"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "badge_text": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "thumbnail_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "cta_label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "is_published": {
+          "type": "boolean"
+        },
+        "sort_order": {
+          "type": "integer"
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "resource_id",
+        "institution_id",
+        "category",
+        "title",
+        "description",
+        "url",
+        "badge_text",
+        "thumbnail_url",
+        "cta_label",
+        "is_published",
+        "sort_order",
+        "created_by",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Per-user persistent workspace settings storing two number or web URL fields.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "owner_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "primary_value": {
+          "type": "string",
+          "description": "Numeric value or http(s) web address (optional if secondary_value is set).",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "secondary_value": {
+          "type": "string",
+          "description": "Numeric value or http(s) web address (optional if primary_value is set).",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "owner_uid",
+        "primary_value",
+        "secondary_value",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Application branding profile."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UIDs verified against users collection."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Registered user accounts managed by Admins (active, pending, or suspended)."
+    },
+    "/member_sessions/{uid}": {
+      "schema": { "$ref": "#/entities/MemberSession" },
+      "description": "Active member session bindings linked to UserAccount records."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects created by active teachers or admins."
+    },
+    "/question_banks/{bankId}": {
+      "schema": { "$ref": "#/entities/QuestionBank" },
+      "description": "Saved AI-generated question sets scoped per owner user."
+    },
+    "/ai_configs/{institutionId}": {
+      "schema": { "$ref": "#/entities/AiConfig" },
+      "description": "Application AI generator configuration."
+    },
+    "/ai_usage_logs/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsageLog" },
+      "description": "AI generation request history logs."
+    },
+    "/school_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "Per-user complete school identity for Word export headers and profile."
+    },
+    "/dashboard_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/DashboardResource" },
+      "description": "Admin-managed products, video tutorials, and freebies for user dashboards."
+    },
+    "/user_preferences/{uid}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Per-user persistent workspace settings storing two number or web URL fields."
+    }
+  }
+}

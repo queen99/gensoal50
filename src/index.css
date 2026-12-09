@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --ks-surface: #FAF8FF;
+    --ks-surface-lowest: #FFFFFF;
+    --ks-surface-low: #F3F2FE;
+    --ks-surface-container: #EDEDF9;
+    --ks-surface-high: #E8E7F3;
+    --ks-ink: #1A1B23;
+    --ks-ink-muted: #434655;
+    --ks-border: #C4C5D7;
+    --ks-primary: #0037B0;
+    --ks-primary-hover: #1D4ED8;
+    --ks-accent: #A73A00;
+    --ks-success: #15803D;
+    --ks-warning: #B45309;
+    --ks-error: #BA1A1A;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--ks-surface);
+    color: var(--ks-ink);
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .font-display, .font-headline {
+    font-family: var(--font-display);
+  }
+
+  h2, h3, h4 {
+    font-family: var(--font-body);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.surface-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(196, 197, 215, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -12px rgba(26, 27, 35, 0.14),
+    0 4px 12px -4px rgba(0, 55, 176, 0.08);
+}
+
+.btn-3d-primary {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 8px 18px -6px rgba(0, 55, 176, 0.45),
+    0 2px 4px -1px rgba(0, 55, 176, 0.25);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, opacity 120ms ease-out;
+}
+
+.btn-3d-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+    0 12px 22px -6px rgba(0, 55, 176, 0.5),
+    0 4px 8px -2px rgba(0, 55, 176, 0.28);
+}
+
+.btn-3d-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px 0 rgba(0, 0, 0, 0.18),
+    0 3px 8px -3px rgba(0, 55, 176, 0.35);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

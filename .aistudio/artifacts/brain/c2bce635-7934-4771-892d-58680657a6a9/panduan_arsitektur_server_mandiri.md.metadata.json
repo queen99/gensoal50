@@ -1,0 +1,5 @@
+{
+  "summary": "Panduan arsitektur lengkap (tanpa potongan kode input API key) mengenai file-file yang perlu disesuaikan di repositori KalamSoal untuk deployment server mandiri seperti Vercel dan HawkHost, termasuk penyesuaian backend Express, Firestore rules, autentikasi Firebase, dan batasan hosting.",
+  "updatedAt": "2026-12-07T02:26:51.698987461Z",
+  "userFacing": true
+}

@@ -1,0 +1,878 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RakitSoal — Generator Soal AI, Kisi-Kisi &amp; Kartu Soal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA580C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#A73A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD651E',
+        'light-on-secondary-container': '#571A00',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#F66018',
+        'dark-on-secondary-container': '#320C00',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+      <a href="#beranda" class="inline-flex items-center gap-2.5 text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_stories</span>
+        </span>
+        <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">RakitSoal</span>
+      </a>
+
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-8">
+        <a href="#pratinjau" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Pratinjau Interaktif</a>
+        <a href="#model-soal" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">6 Model Soal</a>
+        <a href="#fitur-ekosistem" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Mesin AI &amp; API Key</a>
+        <a href="#sistem-peran" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Admin &amp; User</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" id="open-login-btn" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+          <span data-design-text-token="label-lg">Masuk</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="hero-cta-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Mulai Buat Soal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="beranda" class="flex-1">
+    <!-- Hero & Interactive Workbench Preview -->
+    <section id="pratinjau" class="max-w-7xl mx-auto px-6 py-12 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Copy -->
+        <div class="lg:col-span-5 flex flex-col gap-6 pt-2">
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md w-fit">
+            <span class="inline-block w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            <span data-design-text-token="label-md">Mendukung Gemini &amp; ChatGPT (API Key Mandiri)</span>
+          </span>
+
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+            Buat Soal, Kisi-Kisi, dan Kartu Soal dalam Satu Meja Kerja
+          </h1>
+
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Rancang instrumen evaluasi dengan 6 model soal, sunting redaksi langsung di pratinjau, tambahkan stimulus bacaan maupun gambar AI, lalu ekspor ke dokumen siap cetak.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="open-login-hero-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-lg">Coba Generator Sekarang</span>
+            </button>
+
+            <a href="#model-soal" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Lihat 6 Model Soal</span>
+            </a>
+          </div>
+
+          <!-- Key Highlights List -->
+          <div class="grid grid-cols-2 gap-4 pt-4 border-t border-light-outline-variant">
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-light-primary text-title-lg mt-0.5" aria-hidden="true">edit_note</span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Edit di Pratinjau</span>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ubah teks soal &amp; opsi instan</span>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-accent text-title-lg mt-0.5" aria-hidden="true">file_download</span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ekspor Lengkap</span>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Word, PDF, dan Excel</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Workbench Preview -->
+        <div class="lg:col-span-7">
+          <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+            <!-- Preview Top Bar: AI Engine Selector & Export -->
+            <div class="px-5 py-3.5 bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Mesin AI:</span>
+                <div class="inline-flex p-0.5 rounded-full bg-light-surface-container border border-light-outline-variant">
+                  <button type="button" data-engine="gemini" class="engine-toggle px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+                    Gemini 2.5
+                  </button>
+                  <button type="button" data-engine="chatgpt" class="engine-toggle px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+                    ChatGPT-4o
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-mono-md text-success inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant">
+                  <span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  BYOK Aktif
+                </span>
+                <button type="button" id="demo-export-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                  <span data-design-text-token="label-md">Ekspor</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabs: Soal | Kisi-Kisi | Kartu Soal -->
+            <div class="p-5 flex flex-col gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div role="tablist" aria-label="Pratinjau Hasil Generasi" class="inline-flex p-1 rounded-full bg-light-surface-container border border-light-outline-variant gap-1">
+                  <button role="tab" id="tab-soal" aria-selected="true" aria-controls="panel-soal" tabindex="0" class="preview-tab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                    <span data-design-text-token="label-lg">Soal</span>
+                  </button>
+                  <button role="tab" id="tab-kisi" aria-selected="false" aria-controls="panel-kisi" tabindex="-1" class="preview-tab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_chart</span>
+                    <span data-design-text-token="label-lg">Kisi-Kisi</span>
+                  </button>
+                  <button role="tab" id="tab-kartu" aria-selected="false" aria-controls="panel-kartu" tabindex="-1" class="preview-tab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+                    <span data-design-text-token="label-lg">Kartu Soal</span>
+                  </button>
+                </div>
+
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">Biologi SMA • Fase E</span>
+              </div>
+
+              <!-- Tab Panel 1: Naskah Soal (Editable + Stimulus + Image Controls) -->
+              <div role="tabpanel" id="panel-soal" aria-labelledby="tab-soal" tabindex="0" class="flex flex-col gap-4">
+                <!-- Preview Action Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="toggle-edit-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                      <span data-design-text-token="label-md">Edit Soal</span>
+                    </button>
+                    <button type="button" id="toggle-stimulus-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">article</span>
+                      <span data-design-text-token="label-md">Stimulus</span>
+                    </button>
+                    <button type="button" id="generate-img-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                      <span data-design-text-token="label-md">Generate Image</span>
+                    </button>
+                    <button type="button" id="upload-img-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload</span>
+                      <span data-design-text-token="label-md">Upload Image</span>
+                    </button>
+                  </div>
+                  <span id="preview-status-pill" class="font-label text-label-md text-light-on-surface-variant px-2">Mode Baca</span>
+                </div>
+
+                <!-- Stimulus + Image Box -->
+                <div id="stimulus-box" class="p-4 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-md text-light-primary uppercase tracking-wide">Stimulus Bacaan &amp; Visual</span>
+                    <span class="font-label text-label-md text-light-on-surface-variant">Ilustrasi AI</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                    <div class="sm:col-span-5">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAKH05fW47HsGFHrnPBtn1J9NwhovBz1hPLUCzFtHYKHwzhPKR7KsCwYocxm3AZozOH_aoIYUcD8qaf9OVvL0fglloxEfvXczzeE1fugqNt5TDNmLJiply1FtqXb_oRqYs5FDpY6xmhyOOwdM10feePihwMUuLuxCX9Dv885YfXIiqynOd_PHLW535hijH_Tl4nwJSuf_oplXtks-BgTWubY8ojKfa1w5p9d_Dh8jHOqSLRRUvM3F-8Jeb60rk" alt="Ilustrasi penampang ekosistem mangrove pesisir" class="w-full h-32 object-cover rounded border border-light-outline-variant">
+                    </div>
+                    <p id="editable-stimulus" class="sm:col-span-7 font-body text-body-md text-light-on-surface text-pretty">
+                      Perhatikan penampang ekosistem mangrove di pesisir pantai. Akar tunjang bakau menjadi tempat berlindung kepiting bakau dan ikan kecil dari gelombang pasang, sekaligus menyerap nutrien berlebih dari daratan.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Question Stem & Options -->
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-start gap-2.5">
+                    <span class="font-mono text-mono-md text-light-primary font-semibold pt-0.5 tabular-nums">01.</span>
+                    <p id="editable-question" class="font-body text-body-md text-light-on-surface font-medium text-pretty">
+                      Berdasarkan stimulus di atas, apabila hutan mangrove di kawasan pesisir tersebut dikonversi seluruhnya menjadi tambak terbuka, dampak ekologis jangka pendek yang paling mungkin terjadi pada populasi ikan karang muda adalah...
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-2 pl-7">
+                    <div class="px-3.5 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+                      A. Meningkatnya keanekaragaman spesies akibat perluasan area cahaya matahari
+                    </div>
+                    <div class="px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-primary font-body text-body-md text-light-primary font-medium flex items-center justify-between gap-2">
+                      <span>B. Menurunnya tingkat kelulushidupan karena hilangnya area asuhan alami</span>
+                      <span class="font-label text-label-md text-success">Kunci</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+                      C. Stabilnya rantai makanan karena kepiting bakau berpindah ke laut dalam
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab Panel 2: Kisi-Kisi -->
+              <div role="tabpanel" id="panel-kisi" aria-labelledby="tab-kisi" tabindex="0" hidden class="flex flex-col gap-3">
+                <div class="overflow-x-auto border border-light-outline-variant rounded-md">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                        <th class="px-3.5 py-2.5 font-label text-label-md text-light-on-surface-variant">No</th>
+                        <th class="px-3.5 py-2.5 font-label text-label-md text-light-on-surface-variant">Indikator Soal</th>
+                        <th class="px-3.5 py-2.5 font-label text-label-md text-light-on-surface-variant">Level</th>
+                        <th class="px-3.5 py-2.5 font-label text-label-md text-light-on-surface-variant">Model</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-light-outline-variant">
+                      <tr class="bg-light-surface-container-lowest">
+                        <td class="px-3.5 py-3 font-mono text-mono-md text-light-on-surface tabular-nums">1</td>
+                        <td class="px-3.5 py-3 font-body text-body-md text-light-on-surface">Disajikan stimulus ekosistem mangrove, peserta didik dapat menganalisis dampak konversi lahan terhadap populasi ikan muda.</td>
+                        <td class="px-3.5 py-3 font-mono text-mono-md text-light-primary">C4</td>
+                        <td class="px-3.5 py-3 font-label text-label-md text-light-on-surface-variant">Pilihan Ganda</td>
+                      </tr>
+                      <tr class="bg-light-surface-container-lowest">
+                        <td class="px-3.5 py-3 font-mono text-mono-md text-light-on-surface tabular-nums">2</td>
+                        <td class="px-3.5 py-3 font-body text-body-md text-light-on-surface">Peserta didik dapat menentukan dua faktor abiotik yang memengaruhi zonasi akar bakau.</td>
+                        <td class="px-3.5 py-3 font-mono text-mono-md text-light-primary">C3</td>
+                        <td class="px-3.5 py-3 font-label text-label-md text-light-on-surface-variant">PG Kompleks</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab Panel 3: Kartu Soal -->
+              <div role="tabpanel" id="panel-kartu" aria-labelledby="tab-kartu" tabindex="0" hidden class="flex flex-col gap-3">
+                <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-lowest">
+                  <div class="px-4 py-2.5 bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+                    <span class="font-title text-title-md text-light-on-surface">Kartu Soal Nomor 01</span>
+                    <span class="font-mono text-mono-md text-light-primary">Kode: BIO-E-01</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4 p-4 border-b border-light-outline-variant bg-light-surface-container-lowest">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-label text-label-md text-light-on-surface-variant">Mata Pelajaran</span>
+                      <span class="font-body text-body-md text-light-on-surface font-medium">Biologi — Fase E</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-label text-label-md text-light-on-surface-variant">Kunci &amp; Skor</span>
+                      <span class="font-body text-body-md text-success font-medium">B (Skor Maksimal: 10)</span>
+                    </div>
+                  </div>
+                  <div class="p-4 flex flex-col gap-2">
+                    <span class="font-label text-label-md text-light-on-surface-variant">Rumusan Butir Soal</span>
+                    <p class="font-body text-body-md text-light-on-surface">
+                      Berdasarkan stimulus penampang mangrove, konversi lahan menghilangkan fungsi akar tunjang sebagai <em>nursery ground</em> bagi ikan karang muda.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Model Soal dalam Satu Layout (Jumlah & Tingkat Kesulitan per Jenis) -->
+    <section id="model-soal" class="bg-light-surface-container-low border-y border-light-outline-variant py-16">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col gap-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="flex flex-col gap-2 max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
+              Atur 6 Model Soal dalam Satu Komposisi
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Pilih jenis soal yang dibutuhkan, tentukan jumlah butir, dan atur tingkat kesulitannya masing-masing sebelum generasi dimulai.
+            </p>
+          </div>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg tabular-nums w-fit">
+            <span id="total-soal-badge" data-design-text-token="label-lg">Total: 25 Soal</span>
+          </span>
+        </div>
+
+        <!-- Unified 6-Model Configuration Panel -->
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+          <!-- Header Row -->
+          <div class="hidden md:grid md:grid-cols-12 gap-4 px-6 py-3.5 bg-light-surface-container border-b border-light-outline-variant">
+            <div class="col-span-5 font-label text-label-md text-light-on-surface-variant">Jenis &amp; Model Soal</div>
+            <div class="col-span-3 font-label text-label-md text-light-on-surface-variant">Jumlah Soal</div>
+            <div class="col-span-4 font-label text-label-md text-light-on-surface-variant">Tingkat Kesulitan</div>
+          </div>
+
+          <!-- 6 Question Model Rows -->
+          <div class="divide-y divide-light-outline-variant">
+            <!-- Row 1: Pilihan Ganda -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Pilihan Ganda" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Pilihan Ganda</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">4–5 opsi jawaban dengan satu kunci benar</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi Pilihan Ganda" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="10" aria-label="Jumlah soal Pilihan Ganda" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah Pilihan Ganda" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan Pilihan Ganda" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah">Mudah (LOTS C1–C2)</option>
+                  <option value="sedang" selected>Sedang (MOTS C3)</option>
+                  <option value="sulit">Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 2: Pilihan Ganda Kompleks -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Pilihan Ganda Kompleks" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Pilihan Ganda Kompleks</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Lebih dari satu jawaban benar (format AKM)</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi PG Kompleks" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="5" aria-label="Jumlah soal PG Kompleks" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah PG Kompleks" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan PG Kompleks" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah">Mudah (LOTS C1–C2)</option>
+                  <option value="sedang">Sedang (MOTS C3)</option>
+                  <option value="sulit" selected>Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 3: Benar / Salah -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Benar Salah" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Benar / Salah</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Pernyataan tunggal atau majemuk terukur</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi Benar Salah" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="4" aria-label="Jumlah soal Benar Salah" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah Benar Salah" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan Benar Salah" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah" selected>Mudah (LOTS C1–C2)</option>
+                  <option value="sedang">Sedang (MOTS C3)</option>
+                  <option value="sulit">Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 4: Menjodohkan -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Menjodohkan" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Menjodohkan</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Pasangan premis dan respons dengan pengecoh</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi Menjodohkan" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="2" aria-label="Jumlah soal Menjodohkan" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah Menjodohkan" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan Menjodohkan" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah">Mudah (LOTS C1–C2)</option>
+                  <option value="sedang" selected>Sedang (MOTS C3)</option>
+                  <option value="sulit">Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 5: Isian Singkat -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Isian Singkat" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Isian Singkat</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Jawaban pasti kata kunci, angka, atau istilah</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi Isian Singkat" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="2" aria-label="Jumlah soal Isian Singkat" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah Isian Singkat" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan Isian Singkat" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah" selected>Mudah (LOTS C1–C2)</option>
+                  <option value="sedang">Sedang (MOTS C3)</option>
+                  <option value="sulit">Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 6: Uraian / Esai -->
+            <div class="model-row grid grid-cols-1 md:grid-cols-12 gap-4 items-center px-6 py-4 bg-light-surface-container-lowest">
+              <div class="md:col-span-5 flex items-center gap-3">
+                <input type="checkbox" checked aria-label="Aktifkan Uraian atau Esai" class="model-check w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">Uraian / Esai</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Analisis terbuka lengkap dengan rubrik skor</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Jumlah:</span>
+                <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                  <button type="button" aria-label="Kurangi Uraian" class="qty-dec w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" min="0" max="50" value="2" aria-label="Jumlah soal Uraian" class="qty-input w-10 text-center bg-transparent border-0 p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0 [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none">
+                  <button type="button" aria-label="Tambah Uraian" class="qty-inc w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+              <div class="md:col-span-4 flex items-center gap-2">
+                <span class="md:hidden font-label text-label-md text-light-on-surface-variant">Kesulitan:</span>
+                <select aria-label="Tingkat kesulitan Uraian" class="w-full md:w-48 px-3.5 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="mudah">Mudah (LOTS C1–C2)</option>
+                  <option value="sedang">Sedang (MOTS C3)</option>
+                  <option value="sulit" selected>Sulit (HOTS C4–C6)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Footer Bar -->
+          <div class="px-6 py-4 bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Komposisi ini otomatis memetakan bobot skor pada <span class="font-medium text-light-on-surface">Kisi-Kisi</span> dan <span class="font-medium text-light-on-surface">Kartu Soal</span>.
+            </p>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="compose-cta-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_fix_high</span>
+              <span data-design-text-token="label-lg">Generate Paket Soal</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mesin AI, API Key Mandiri & Sistem Admin/User -->
+    <section id="fitur-ekosistem" class="max-w-7xl mx-auto px-6 py-16 flex flex-col gap-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+        <!-- Mesin AI & BYOK -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant w-fit">
+              <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">key</span>
+              <span class="font-label text-label-md text-light-on-surface">Kendali Penuh API Key (BYOK)</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface">
+              Bebas Pilih Mesin Gemini atau ChatGPT dengan API Key Anda Sendiri
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Tidak terikat kuota langganan tersembunyi. Tersedia halaman pengaturan API Key khusus bagi pembeli untuk memasukkan kunci Google Gemini maupun OpenAI ChatGPT secara aman.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-4 border-t border-light-outline-variant">
+            <div class="p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface">Google Gemini</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant">AIzaSy••••••••</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface">OpenAI ChatGPT</span>
+                <span class="font-mono text-mono-md text-light-on-surface-variant">sk-proj-••••••</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Sistem Admin & User dengan Deteksi Email Otomatis -->
+        <article id="sistem-peran" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant w-fit">
+              <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">manage_accounts</span>
+              <span class="font-label text-label-md text-light-on-surface">Sistem Admin &amp; User</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface">
+              Satu Pintu Masuk, Peran Terdeteksi Otomatis dari Email
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Pengguna cukup masuk dengan email mereka tanpa repot memilih peran. Sistem otomatis mengarahkan ke ruang kerja masing-masing:
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-light-outline-variant">
+            <div class="p-4 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1.5">
+              <span class="font-title text-title-md text-light-primary">Ruang User (Guru)</span>
+              <span class="font-body text-body-md text-light-on-surface-variant">Generator soal, editor pratinjau, bank soal pribadi, dan ekspor dokumen.</span>
+            </div>
+            <div class="p-4 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1.5">
+              <span class="font-title text-title-md text-light-on-surface">Panel Admin</span>
+              <span class="font-body text-body-md text-light-on-surface-variant">Kelola daftar pengguna, pantau aktivitas, serta atur konfigurasi API Key.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light-surface-container-low border-t border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface">RakitSoal</span>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant">
+        Generator Soal AI dengan Kisi-Kisi, Kartu Soal, dan Pengaturan API Key Mandiri.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Login Modal (Deteksi Peran Otomatis via Email) -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-light-inverse-surface/50" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-6 flex flex-col gap-5">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 id="login-modal-title" class="font-headline text-headline-md text-light-on-surface">Masuk ke RakitSoal</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Peran Admin atau User terdeteksi otomatis dari email Anda.</p>
+        </div>
+        <button type="button" id="close-login-btn" aria-label="Tutup dialog masuk" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="login-email" class="font-label text-label-lg text-light-on-surface">Alamat Email</label>
+          <input id="login-email" type="email" required placeholder="nama@sekolah.sch.id" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="login-password" class="font-label text-label-lg text-light-on-surface">Kata Sandi</label>
+          <input id="login-password" type="password" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          Masuk Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Tab switching for Soal | Kisi-Kisi | Kartu Soal
+      const tabs = document.querySelectorAll('.preview-tab');
+      const panels = [
+        document.getElementById('panel-soal'),
+        document.getElementById('panel-kisi'),
+        document.getElementById('panel-kartu')
+      ];
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('aria-controls');
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.setAttribute('tabindex', active ? '0' : '-1');
+            t.classList.toggle('bg-light-surface-container-lowest', active);
+            t.classList.toggle('text-light-primary', active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          panels.forEach((p) => {
+            if (!p) return;
+            p.hidden = p.id !== targetId;
+          });
+        });
+      });
+
+      // Engine toggle (Gemini vs ChatGPT)
+      const engines = document.querySelectorAll('.engine-toggle');
+      engines.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          engines.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-primary', active);
+            b.classList.toggle('text-light-on-primary', active);
+            b.classList.toggle('text-light-on-surface-variant', !active);
+          });
+        });
+      });
+
+      // Inline Edit Toggle on Preview
+      const editBtn = document.getElementById('toggle-edit-btn');
+      const editableQuestion = document.getElementById('editable-question');
+      const editableStimulus = document.getElementById('editable-stimulus');
+      const statusPill = document.getElementById('preview-status-pill');
+      let isEditing = false;
+
+      if (editBtn && editableQuestion && editableStimulus && statusPill) {
+        editBtn.addEventListener('click', () => {
+          isEditing = !isEditing;
+          editableQuestion.contentEditable = isEditing ? 'true' : 'false';
+          editableStimulus.contentEditable = isEditing ? 'true' : 'false';
+          editableQuestion.classList.toggle('ring-1', isEditing);
+          editableQuestion.classList.toggle('ring-light-primary', isEditing);
+          editableQuestion.classList.toggle('p-2', isEditing);
+          editableQuestion.classList.toggle('rounded', isEditing);
+          statusPill.textContent = isEditing ? 'Mode Edit Aktif' : 'Mode Baca';
+          statusPill.classList.toggle('text-light-primary', isEditing);
+        });
+      }
+
+      // 6-Model Question Composition Live Counter
+      const totalBadge = document.getElementById('total-soal-badge');
+      const modelRows = document.querySelectorAll('.model-row');
+
+      function updateTotalSoal() {
+        let total = 0;
+        modelRows.forEach((row) => {
+          const check = row.querySelector('.model-check');
+          const input = row.querySelector('.qty-input');
+          const active = check && check.checked;
+          row.classList.toggle('opacity-50', !active);
+          if (active && input) {
+            total += Math.max(0, parseInt(input.value || '0', 10));
+          }
+        });
+        if (totalBadge) {
+          totalBadge.textContent = 'Total: ' + total + ' Soal';
+        }
+      }
+
+      modelRows.forEach((row) => {
+        const check = row.querySelector('.model-check');
+        const input = row.querySelector('.qty-input');
+        const dec = row.querySelector('.qty-dec');
+        const inc = row.querySelector('.qty-inc');
+
+        if (check) check.addEventListener('change', updateTotalSoal);
+        if (input) input.addEventListener('input', updateTotalSoal);
+        if (dec && input) {
+          dec.addEventListener('click', () => {
+            input.value = Math.max(0, parseInt(input.value || '0', 10) - 1);
+            updateTotalSoal();
+          });
+        }
+        if (inc && input) {
+          inc.addEventListener('click', () => {
+            input.value = Math.min(50, parseInt(input.value || '0', 10) + 1);
+            updateTotalSoal();
+          });
+        }
+      });
+
+      // Login Modal
+      const modal = document.getElementById('login-modal');
+      const openBtns = [
+        document.getElementById('open-login-btn'),
+        document.getElementById('hero-cta-btn'),
+        document.getElementById('open-login-hero-btn'),
+        document.getElementById('compose-cta-btn')
+      ];
+      const closeBtn = document.getElementById('close-login-btn');
+
+      openBtns.forEach((btn) => {
+        if (!btn || !modal) return;
+        btn.addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

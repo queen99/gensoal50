@@ -1,0 +1,604 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidAuthUid(uid) {
+      return uid is string && uid.size() >= 1 && uid.size() <= 128 && uid.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function authEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() && authEmail() == 'choirul80@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isBootstrapAdmin() || (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          exists(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.user_doc_id)) &&
+          get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.user_doc_id)).data.role == 'admin' &&
+          get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.user_doc_id)).data.status == 'active' &&
+          get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.user_doc_id)).data.email == authEmail()
+        )
+      );
+    }
+
+    function isActiveMember() {
+      return isSignedIn() && (
+        isAdmin() || (
+          exists(/databases/$(database)/documents/member_sessions/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/member_sessions/$(request.auth.uid)).data.status == 'active' &&
+          exists(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/member_sessions/$(request.auth.uid)).data.user_doc_id)) &&
+          get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/member_sessions/$(request.auth.uid)).data.user_doc_id)).data.status == 'active' &&
+          get(/databases/$(database)/documents/users/$(get(/databases/$(database)/documents/member_sessions/$(request.auth.uid)).data.user_doc_id)).data.email == authEmail()
+        )
+      );
+    }
+
+    // Entity validators
+    function isValidInstitution(data, institutionId) {
+      return data.keys().hasAll([
+        'institution_id', 'institution_name', 'logo_initials',
+        'accent_color', 'status', 'owner_uid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'institution_id', 'institution_name', 'logo_initials',
+        'accent_color', 'status', 'owner_uid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.institution_id is string &&
+      data.institution_id == institutionId &&
+      data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.institution_name is string &&
+      data.institution_name.size() >= 2 && data.institution_name.size() <= 120 &&
+      data.logo_initials is string &&
+      data.logo_initials.size() >= 1 && data.logo_initials.size() <= 4 &&
+      data.accent_color is string &&
+      data.accent_color.size() == 7 &&
+      data.accent_color.matches('^#[0-9a-fA-F]{6}$') &&
+      data.status in ['active', 'suspended'] &&
+      data.owner_uid is string &&
+      data.owner_uid.size() >= 1 && data.owner_uid.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'user_doc_id', 'email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'user_doc_id', 'email', 'role', 'createdAt']) &&
+      data.uid is string && data.uid == uid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.user_doc_id is string && isValidId(data.user_doc_id) &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'user_id', 'institution_id', 'name', 'email', 'role',
+        'status', 'claimed_uid', 'owner_email', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'user_id', 'institution_id', 'name', 'email', 'phone', 'role',
+        'status', 'claimed_uid', 'owner_email', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.user_id is string && data.user_id == userId &&
+      data.institution_id is string && data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
+      (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+      data.role in ['admin', 'teacher'] &&
+      data.status in ['active', 'pending', 'suspended'] &&
+      data.claimed_uid is string && data.claimed_uid.size() <= 128 &&
+      data.owner_email is string && data.owner_email.size() >= 5 && data.owner_email.size() <= 180 &&
+      data.created_by is string && data.created_by.size() >= 1 && data.created_by.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMemberSession(data, uid) {
+      return data.keys().hasAll(['uid', 'user_doc_id', 'email', 'role', 'status', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'user_doc_id', 'email', 'role', 'status', 'updatedAt']) &&
+      data.uid is string && data.uid == uid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.user_doc_id is string && isValidId(data.user_doc_id) &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
+      data.role in ['admin', 'teacher'] &&
+      data.status == 'active' &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSubject(data, subjectId) {
+      return data.keys().hasAll([
+        'subject_id', 'institution_id', 'subject_name', 'level', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'subject_id', 'institution_id', 'subject_name', 'level', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.subject_id is string && data.subject_id == subjectId &&
+      data.institution_id is string && data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.subject_name is string && data.subject_name.size() >= 2 && data.subject_name.size() <= 100 &&
+      data.level is string && data.level.size() >= 2 && data.level.size() <= 60 &&
+      data.created_by is string && data.created_by.size() >= 1 && data.created_by.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionBank(data, bankId) {
+      return data.keys().hasAll([
+        'bank_id', 'institution_id', 'subject_id', 'subject_name', 'level',
+        'topic', 'stimulus', 'question_type', 'difficulty', 'question_count', 'questions',
+        'created_by', 'author_name', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bank_id', 'institution_id', 'subject_id', 'subject_name', 'level',
+        'topic', 'stimulus', 'question_type', 'difficulty', 'question_count', 'questions',
+        'created_by', 'author_name', 'createdAt', 'updatedAt'
+      ]) &&
+      data.bank_id is string && data.bank_id == bankId &&
+      data.institution_id is string && data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.subject_id is string && isValidId(data.subject_id) &&
+      data.subject_name is string && data.subject_name.size() >= 2 && data.subject_name.size() <= 100 &&
+      data.level is string && data.level.size() >= 2 && data.level.size() <= 60 &&
+      data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 200 &&
+      data.stimulus is string && data.stimulus.size() <= 4500 &&
+      data.question_type is string && data.question_type.size() >= 2 && data.question_type.size() <= 60 &&
+      data.difficulty in ['Mudah', 'Sedang', 'Sulit', 'HOTS', 'Campuran'] &&
+      data.question_count is int && data.question_count >= 1 && data.question_count <= 30 &&
+      data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 30 &&
+      data.questions[0] is map &&
+      data.created_by is string && data.created_by.size() >= 1 && data.created_by.size() <= 128 &&
+      data.author_name is string && data.author_name.size() >= 1 && data.author_name.size() <= 100 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAiConfig(data, institutionId) {
+      return data.keys().hasAll([
+        'institution_id', 'model', 'enabled', 'system_instruction', 'updated_by', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'institution_id', 'model', 'enabled', 'system_instruction', 'updated_by', 'updatedAt'
+      ]) &&
+      data.institution_id is string && data.institution_id == institutionId &&
+      data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.model in ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'] &&
+      data.enabled is bool &&
+      data.system_instruction is string && data.system_instruction.size() <= 1200 &&
+      data.updated_by is string && data.updated_by.size() >= 1 && data.updated_by.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAiUsageLog(data, usageId) {
+      return data.keys().hasAll([
+        'usage_id', 'institution_id', 'actor_uid', 'actor_name',
+        'request_type', 'provider', 'model', 'usage_estimate', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'usage_id', 'institution_id', 'actor_uid', 'actor_name',
+        'request_type', 'provider', 'model', 'usage_estimate', 'status', 'createdAt'
+      ]) &&
+      data.usage_id is string && data.usage_id == usageId &&
+      data.institution_id is string && data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.actor_uid is string && data.actor_uid.size() >= 1 && data.actor_uid.size() <= 128 &&
+      data.actor_name is string && data.actor_name.size() >= 1 && data.actor_name.size() <= 100 &&
+      data.request_type in ['generate_questions', 'image_to_question', 'chatgpt_web_import'] &&
+      data.provider in ['gemini', 'openai'] &&
+      data.model is string && data.model.size() >= 2 && data.model.size() <= 64 &&
+      data.usage_estimate is string && data.usage_estimate.size() >= 1 && data.usage_estimate.size() <= 160 &&
+      data.status in ['success', 'error'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidSchoolProfile(data, uid) {
+      return data.keys().hasAll([
+        'uid', 'owner_uid', 'school_name', 'npsn', 'school_level', 'address',
+        'phone', 'email', 'principal_name', 'principal_nip', 'teacher_name',
+        'teacher_nip', 'academic_year', 'semester', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'owner_uid', 'school_name', 'npsn', 'school_level', 'address',
+        'phone', 'email', 'principal_name', 'principal_nip', 'teacher_name',
+        'teacher_nip', 'academic_year', 'semester', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == uid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.owner_uid is string && data.owner_uid.size() >= 1 && data.owner_uid.size() <= 128 &&
+      data.school_name is string && data.school_name.size() >= 2 && data.school_name.size() <= 160 &&
+      data.npsn is string && data.npsn.size() <= 30 &&
+      data.school_level in ['SD / MI', 'SMP / MTs', 'SMA / MA', 'SMK', 'Umum'] &&
+      data.address is string && data.address.size() <= 300 &&
+      data.phone is string && data.phone.size() <= 50 &&
+      data.email is string && data.email.size() <= 120 &&
+      data.principal_name is string && data.principal_name.size() <= 120 &&
+      data.principal_nip is string && data.principal_nip.size() <= 50 &&
+      data.teacher_name is string && data.teacher_name.size() <= 120 &&
+      data.teacher_nip is string && data.teacher_nip.size() <= 50 &&
+      data.academic_year is string && data.academic_year.size() <= 30 &&
+      data.semester in ['Ganjil', 'Genap'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDashboardResource(data, resourceId) {
+      return data.keys().hasAll([
+        'resource_id', 'institution_id', 'category', 'title', 'description',
+        'url', 'badge_text', 'thumbnail_url', 'cta_label', 'is_published',
+        'sort_order', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'resource_id', 'institution_id', 'category', 'title', 'description',
+        'url', 'badge_text', 'thumbnail_url', 'cta_label', 'is_published',
+        'sort_order', 'created_by', 'createdAt', 'updatedAt'
+      ]) &&
+      data.resource_id is string && data.resource_id == resourceId &&
+      data.institution_id is string && data.institution_id.size() >= 3 && data.institution_id.size() <= 64 &&
+      data.institution_id.matches('^[a-z0-9-]+$') &&
+      data.category in ['product', 'video', 'freebie'] &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+      data.description is string && data.description.size() <= 600 &&
+      data.url is string && data.url.size() >= 8 && data.url.size() <= 500 &&
+      data.url.matches('^https?://.+') &&
+      data.badge_text is string && data.badge_text.size() <= 40 &&
+      data.thumbnail_url is string && data.thumbnail_url.size() <= 500 &&
+      data.cta_label is string && data.cta_label.size() <= 40 &&
+      data.is_published is bool &&
+      data.sort_order is int && data.sort_order >= 0 && data.sort_order <= 9999 &&
+      data.created_by is string && data.created_by.size() >= 1 && data.created_by.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidNumberOrUrl(val) {
+      return val is string &&
+        val.size() <= 500 &&
+        (
+          val == '' ||
+          val.matches('^[0-9]+([.,][0-9]+)?$') ||
+          val.matches('^https?://[^\\s]+$')
+        );
+    }
+
+    function isValidUserPreference(data, uid) {
+      return data.keys().hasAll([
+        'uid', 'owner_uid', 'primary_value', 'secondary_value', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'owner_uid', 'primary_value', 'secondary_value', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == uid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.owner_uid is string && data.owner_uid.size() >= 1 && data.owner_uid.size() <= 128 &&
+      isValidNumberOrUrl(data.primary_value) &&
+      isValidNumberOrUrl(data.secondary_value) &&
+      (data.primary_value.size() >= 1 || data.secondary_value.size() >= 1) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Institutions (publicly readable when active so login screen shows branding)
+    match /institutions/{institutionId} {
+      allow get: if isValidId(institutionId) && (isAdmin() || (resource != null && existing().status == 'active'));
+      allow list: if (resource != null && existing().status == 'active') || isAdmin();
+      allow create: if isValidId(institutionId) &&
+        isAdmin() &&
+        isValidInstitution(incoming(), institutionId) &&
+        incoming().owner_uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(institutionId) &&
+        isAdmin() &&
+        isValidInstitution(incoming(), institutionId) &&
+        incoming().owner_uid == existing().owner_uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'institution_name', 'logo_initials', 'accent_color', 'status', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Verified admin records
+    match /admins/{uid} {
+      allow get: if isValidAuthUid(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidAuthUid(uid) &&
+        isSignedIn() &&
+        isValidAdminRecord(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == authEmail() && (
+          isBootstrapAdmin() || (
+            exists(/databases/$(database)/documents/users/$(incoming().user_doc_id)) &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.email == authEmail() &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.role == 'admin' &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.status == 'active'
+          )
+        );
+      allow update: if false;
+      allow delete: if isValidAuthUid(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    // User accounts (PII isolated: Admin or owner of that email only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (
+        isAdmin() ||
+        (resource != null && existing().email == authEmail())
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        existing().email == authEmail() ||
+        existing().owner_email == authEmail()
+      );
+      allow create: if isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().created_by == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(incoming().institution_id)) && (
+          isAdmin() || (
+            isSignedIn() &&
+            incoming().email == authEmail() &&
+            incoming().owner_email == authEmail() &&
+            incoming().claimed_uid == request.auth.uid &&
+            incoming().role == 'teacher' &&
+            incoming().status == 'pending' &&
+            'phone' in incoming() &&
+            incoming().phone.size() >= 8 &&
+            incoming().phone.size() <= 30
+          )
+        );
+      allow update: if isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().created_by == existing().created_by &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().institution_id == existing().institution_id &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'phone', 'role', 'status', 'claimed_uid', 'updatedAt'
+            ])
+          ) || (
+            isSignedIn() &&
+            existing().email == authEmail() &&
+            existing().status == 'active' &&
+            incoming().email == existing().email &&
+            incoming().name == existing().name &&
+            incoming().get('phone', '') == existing().get('phone', '') &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().owner_email == existing().owner_email &&
+            incoming().claimed_uid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['claimed_uid', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Active member session claims (strictly verified against /users/{user_doc_id})
+    match /member_sessions/{uid} {
+      allow get: if isValidAuthUid(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidAuthUid(uid) &&
+        isSignedIn() &&
+        isValidMemberSession(incoming(), uid) &&
+        incoming().updatedAt == request.time && (
+          (
+            request.auth.uid == uid &&
+            incoming().email == authEmail() &&
+            exists(/databases/$(database)/documents/users/$(incoming().user_doc_id)) &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.email == authEmail() &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.role == incoming().role &&
+            get(/databases/$(database)/documents/users/$(incoming().user_doc_id)).data.status == 'active'
+          ) ||
+          isAdmin()
+        );
+      allow delete: if isValidAuthUid(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+    }
+
+    // Subjects
+    match /subjects/{subjectId} {
+      allow get: if isValidId(subjectId) && isActiveMember();
+      allow list: if isActiveMember() && (
+        isAdmin() ||
+        existing().created_by == request.auth.uid ||
+        existing().institution_id == 'default-lembaga'
+      );
+      allow create: if isValidId(subjectId) &&
+        isActiveMember() &&
+        isValidSubject(incoming(), subjectId) &&
+        incoming().created_by == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(incoming().institution_id));
+      allow update: if isValidId(subjectId) &&
+        isActiveMember() &&
+        isValidSubject(incoming(), subjectId) &&
+        incoming().created_by == existing().created_by &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().institution_id == existing().institution_id &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || existing().created_by == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['subject_name', 'level', 'updatedAt']);
+      allow delete: if isValidId(subjectId) && isActiveMember() && (isAdmin() || existing().created_by == request.auth.uid);
+    }
+
+    // Generated Question Banks (scoped to owner, with Admin override)
+    match /question_banks/{bankId} {
+      allow get: if isValidId(bankId) && isActiveMember() && (
+        isAdmin() ||
+        (resource != null && existing().created_by == request.auth.uid)
+      );
+      allow list: if isActiveMember() && (
+        isAdmin() ||
+        existing().created_by == request.auth.uid
+      );
+      allow create: if isValidId(bankId) &&
+        isActiveMember() &&
+        isValidQuestionBank(incoming(), bankId) &&
+        incoming().created_by == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(incoming().institution_id)) &&
+        exists(/databases/$(database)/documents/subjects/$(incoming().subject_id));
+      allow update: if isValidId(bankId) &&
+        isActiveMember() &&
+        isValidQuestionBank(incoming(), bankId) &&
+        incoming().created_by == existing().created_by &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().institution_id == existing().institution_id &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || existing().created_by == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'topic', 'stimulus', 'question_type', 'difficulty', 'question_count', 'questions', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bankId) && isActiveMember() && (isAdmin() || existing().created_by == request.auth.uid);
+    }
+
+    // AI Config (Admin manages, active members read)
+    match /ai_configs/{institutionId} {
+      allow get: if isValidId(institutionId) && isActiveMember();
+      allow list: if false;
+      allow create, update: if isValidId(institutionId) &&
+        isAdmin() &&
+        isValidAiConfig(incoming(), institutionId) &&
+        incoming().updated_by == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(institutionId));
+      allow delete: if false;
+    }
+
+    // AI Usage Logs (Active members log their own runs, read institution history)
+    match /ai_usage_logs/{usageId} {
+      allow get: if isValidId(usageId) && isActiveMember();
+      allow list: if isActiveMember() && (
+        isAdmin() ||
+        existing().actor_uid == request.auth.uid ||
+        existing().institution_id == 'default-lembaga'
+      );
+      allow create: if isValidId(usageId) &&
+        isActiveMember() &&
+        isValidAiUsageLog(incoming(), usageId) &&
+        incoming().actor_uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(incoming().institution_id));
+      allow update, delete: if false;
+    }
+
+    // Per-user Complete School Identity (owner read/write, admin read/delete override)
+    match /school_profiles/{uid} {
+      allow get: if isValidAuthUid(uid) && isActiveMember() && (
+        request.auth.uid == uid || isAdmin()
+      );
+      allow list: if false;
+      allow create: if isValidAuthUid(uid) &&
+        isActiveMember() &&
+        request.auth.uid == uid &&
+        isValidSchoolProfile(incoming(), uid) &&
+        incoming().owner_uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidAuthUid(uid) &&
+        isActiveMember() &&
+        request.auth.uid == uid &&
+        isValidSchoolProfile(incoming(), uid) &&
+        incoming().owner_uid == existing().owner_uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'school_name', 'npsn', 'school_level', 'address', 'phone', 'email',
+          'principal_name', 'principal_nip', 'teacher_name', 'teacher_nip',
+          'academic_year', 'semester', 'updatedAt'
+        ]);
+      allow delete: if isValidAuthUid(uid) && isActiveMember() && (
+        request.auth.uid == uid || isAdmin()
+      );
+    }
+
+    // Dashboard Products, Video Tutorials, and Freebies (Admin manages, active members read published)
+    match /dashboard_resources/{resourceId} {
+      allow get: if isValidId(resourceId) && isActiveMember() && (
+        isAdmin() ||
+        (resource != null && existing().is_published == true)
+      );
+      allow list: if isActiveMember() && (
+        isAdmin() ||
+        existing().is_published == true
+      );
+      allow create: if isValidId(resourceId) &&
+        isAdmin() &&
+        isValidDashboardResource(incoming(), resourceId) &&
+        incoming().created_by == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/institutions/$(incoming().institution_id));
+      allow update: if isValidId(resourceId) &&
+        isAdmin() &&
+        isValidDashboardResource(incoming(), resourceId) &&
+        incoming().created_by == existing().created_by &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().institution_id == existing().institution_id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'description', 'url', 'badge_text',
+          'thumbnail_url', 'cta_label', 'is_published', 'sort_order', 'updatedAt'
+        ]);
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    // Per-user persistent settings (owner read/write, admin read/delete override)
+    match /user_preferences/{uid} {
+      allow get: if isValidAuthUid(uid) && isActiveMember() && (
+        request.auth.uid == uid || isAdmin()
+      );
+      allow list: if false;
+      allow create: if isValidAuthUid(uid) &&
+        isActiveMember() &&
+        request.auth.uid == uid &&
+        isValidUserPreference(incoming(), uid) &&
+        incoming().owner_uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidAuthUid(uid) &&
+        isActiveMember() &&
+        request.auth.uid == uid &&
+        isValidUserPreference(incoming(), uid) &&
+        incoming().owner_uid == existing().owner_uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'primary_value', 'secondary_value', 'updatedAt'
+        ]);
+      allow delete: if isValidAuthUid(uid) && isActiveMember() && (
+        request.auth.uid == uid || isAdmin()
+      );
+    }
+  }
+}
